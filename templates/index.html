@@ -1,0 +1,203 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <title>Real Time Gaza Deaths</title>
+    <style>
+        body {
+            margin: 0;
+            min-height: 100vh;
+            display: flex;
+            flex-direction: column;
+            background: linear-gradient(135deg, #f5f5f5, #e4e4e4);
+            font-family: Arial, sans-serif;
+        }
+
+        /* HEADER */
+        header {
+            width: 100%;
+            background: #1a1a1a;
+            color: white;
+            padding: 1rem 0;
+            text-align: center;
+            font-size: 2rem;
+            letter-spacing: 1px;
+            font-weight: bold;
+            box-shadow: 0 2px 8px rgba(0, 0, 0, 0.3);
+        }
+
+        .container {
+            margin: 2rem auto;
+            background: white;
+            padding: 2.5rem 3rem;
+            border-radius: 20px;
+            box-shadow: 0 4px 20px rgba(0, 0, 0, 0.15);
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            gap: 2rem;
+            max-width: 700px;
+            width: 90%;
+        }
+
+        #total {
+            font-size: 6rem;
+            font-weight: bold;
+            margin: 0;
+            color: #b00020;
+            animation: pulse 2s infinite;
+            position: relative;
+        }
+
+        #total::after {
+            content: "";
+            display: block;
+            width: 60%;
+            height: 4px;
+            margin: 10px auto 0 auto;
+            background: #b00020;
+            border-radius: 2px;
+        }
+
+        #stop {
+            font-size: 6rem;
+            font-weight: bold;
+            margin: 0;
+            color: #b00020;
+            position: relative;
+        }
+
+        #stop::after {
+            content: "";
+            display: block;
+            width: 60%;
+            height: 4px;
+            margin: 10px auto 0 auto;
+            background: #b00020;
+            border-radius: 2px;
+        }
+
+
+        @keyframes pulse {
+            0% {
+                transform: scale(1);
+                opacity: 1;
+            }
+
+            50% {
+                transform: scale(1.03);
+                opacity: 0.9;
+            }
+
+            100% {
+                transform: scale(1);
+                opacity: 1;
+            }
+        }
+
+        .categories {
+            display: flex;
+            gap: 1.5rem;
+            flex-wrap: wrap;
+            justify-content: center;
+            font-size: 1.2rem;
+            font-weight: bold;
+        }
+
+        .category {
+            background: #fafafa;
+            padding: 0.7rem 1.2rem;
+            border-radius: 12px;
+            box-shadow: 0 2px 5px rgba(0, 0, 0, 0.1);
+            min-width: 100px;
+            text-align: center;
+        }
+
+        /* FOOTER */
+        footer {
+            margin-top: auto;
+            background: #1a1a1a;
+            color: #f1f1f1;
+            text-align: center;
+            padding: 1rem;
+            font-size: 0.9rem;
+            display: flex;
+            flex-direction: column;
+            gap: 0.5rem;
+        }
+
+        .donate-btn {
+            display: block;
+            margin: 0 auto;
+            background: #008000;
+            width: 500px;
+            color: white;
+            text-align: center;
+            text-decoration: none;
+            padding: 0.8rem 1.2rem;
+            border-radius: 30px;
+            font-size: 1rem;
+            font-weight: bold;
+            box-shadow: 0 3px 8px rgba(0, 0, 0, 0.2);
+            transition: background 0.3s ease, transform 0.1s ease;
+        }
+
+
+        .donate-btn:hover {
+            background: #006400;
+            transform: scale(1.05);
+        }
+
+        #last-updated {
+            font-size: 0.8rem;
+            color: #aaa;
+        }
+    </style>
+</head>
+
+<body>
+    <header>Real Time Gaza Deaths</header>
+
+    <div class="container">
+        <h1 id="total">Loading...</h1>
+
+        <div class="categories">
+            <div class="category" id="men"></div>
+            <div class="category" id="women"></div>
+            <div class="category" id="boys"></div>
+            <div class="category" id="girls"></div>
+        </div>
+    </div>
+
+    <footer>
+        <span id="last-updated">Last updated: ...</span>
+        <a class="donate-btn" href="https://www.map.org.uk/donate/donate" target="_blank">
+            ❤️ Donate to Support Gaza
+        </a>
+        <h1 id="stop">STOP THE GENOCIDE</h1>
+    </footer>
+
+    <script>
+        async function fetchData() {
+            const res = await fetch("/data");
+            const data = await res.json();
+
+            document.getElementById("total").textContent = data.tot_deaths;
+            document.getElementById("men").textContent = `Men: ${data.men_deaths}`;
+            document.getElementById("women").textContent = `Women: ${data.wmn_deaths}`;
+            document.getElementById("boys").textContent = `Boys: ${data.boy_deaths}`;
+            document.getElementById("girls").textContent = `Girls: ${data.girl_deaths}`;
+
+            // Aggiorna timestamp
+            const now = new Date();
+            document.getElementById("last-updated").textContent =
+                "Last updated: " + now.toLocaleString();
+        }
+
+        fetchData();
+        setInterval(fetchData, 10000);
+    </script>
+</body>
+
+</html>
